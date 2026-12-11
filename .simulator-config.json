@@ -12,6 +12,6 @@
   "watchos": {
     "name": "Test-Watch",
     "device": "Apple Watch Ultra 4 (49mm)",
-    "system": "watchOS27.0"
+    "system": "watchOS27.2"
   }
 }
