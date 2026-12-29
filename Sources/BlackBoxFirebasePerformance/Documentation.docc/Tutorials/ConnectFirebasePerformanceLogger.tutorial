@@ -18,9 +18,9 @@
             }
             
             @Step {
-                Set `BlackBox.instance` with ``BlackBoxFirebasePerformance/FirebasePerformanceLogger`` right after it.
+                Set [`BlackBox.instance`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/instance) with ``BlackBoxFirebasePerformance/FirebasePerformanceLogger`` right after it.
                 
-                Keep this order: with this logger connected, a measurement that starts before `configure()` crashes the app. If you connect several loggers, put them all in this list: a new `BlackBox.instance` replaces the previous one.
+                Keep this order: with this logger connected, a measurement that starts before `configure()` crashes the app. If you connect several loggers, put them all in this list: a new [`BlackBox.instance`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/instance) replaces the previous one.
                 
                 @Code(name: "AppDelegate.swift", file: "AppDelegate_2.swift")
             }
@@ -36,7 +36,7 @@
             @Step {
                 Wrap an operation in [`withSpan`](https://dodobrands.github.io/BlackBox/documentation/blackbox/tracing).
                 
-                It becomes a trace with the metric `items` and the attribute `source`. With an Xcode older than 27, measure with `logStart` and `logEnd`: see [the example](https://github.com/dodobrands/BlackBoxFirebasePerformance#check-that-it-works) in the README.
+                It becomes a trace with the metric `items` and the attribute `source`. With an Xcode older than 27, measure with [`logStart`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/logstart(_:userinfo:serviceinfo:level:category:parentevent:fileid:function:line:)) and [`logEnd`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/logend(_:message:userinfo:serviceinfo:category:fileid:function:line:)): see [the example](https://github.com/dodobrands/BlackBoxFirebasePerformance#check-that-it-works) in the README.
                 
                 @Code(name: "MenuParser.swift", file: "MenuParser_1.swift")
             }
@@ -52,7 +52,7 @@
             @Step {
                 Add the launch argument `-FIRDebugEnabled`, run the app and make it call `MenuParser().parse()`.
                 
-                The Xcode console shows a line with `Logging trace metric` and the trace name, `[YourApp.MenuParser] Parse menu`. `YourApp` is the module and `MenuParser` is the file where you call `withSpan`. Firebase remembers this argument: to turn the debug output off, run the app once with `-FIRDebugDisabled`.
+                The Xcode console shows a line with `Logging trace metric` and the trace name, `[YourApp.MenuParser] Parse menu`. `YourApp` is the module and `MenuParser` is the file where you call [`withSpan`](https://dodobrands.github.io/BlackBox/documentation/blackbox/tracing). Firebase remembers this argument: to turn the debug output off, run the app once with `-FIRDebugDisabled`.
                 
                 @Code(name: "MenuParser.swift", file: "MenuParser_3.swift")
             }
@@ -76,7 +76,7 @@
             @Step {
                 Pass only the levels you need to [`init(levels:)`](doc:BlackBoxFirebasePerformance/FirebasePerformanceLogger/init(levels:)).
                 
-                `withSpan` uses the `debug` level unless you set another. Without `.debug` in `levels` such measurements are not sent, and events inside them are not counted, even in an outer measurement.
+                [`withSpan`](https://dodobrands.github.io/BlackBox/documentation/blackbox/tracing) uses the [`debug`](https://dodobrands.github.io/BlackBox/documentation/blackbox/bbloglevel/debug) level unless you set another. Without `.debug` in `levels` such measurements are not sent, and events inside them are not counted, even in an outer measurement.
                 
                 @Code(name: "AppDelegate.swift", file: "AppDelegate_3.swift", previousFile: "AppDelegate_2.swift")
             }
@@ -84,7 +84,7 @@
             @Step {
                 Raise the level of the measurements you still want to send.
                 
-                The measurement now has the `info` level, which is in `levels`, so its trace is sent. The log inside it has the `debug` level, so it is not counted.
+                The measurement now has the [`info`](https://dodobrands.github.io/BlackBox/documentation/blackbox/bbloglevel/info) level, which is in `levels`, so its trace is sent. The log inside it has the [`debug`](https://dodobrands.github.io/BlackBox/documentation/blackbox/bbloglevel/debug) level, so it is not counted.
                 
                 @Code(name: "MenuParser.swift", file: "MenuParser_5.swift", previousFile: "MenuParser_4.swift")
             }

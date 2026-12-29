@@ -24,7 +24,7 @@ import FirebasePerformance
 /// Logs, errors and nested spans inside [`withSpan`](https://dodobrands.github.io/BlackBox/documentation/blackbox/tracing) are counted in the metrics of its trace.
 /// The metric is named after the message; for a nested span it is `Start: Name`.
 ///
-/// If you measure with `logStart` or its variants, pass the start to an event as [`parentEvent`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/genericevent/parentevent):
+/// If you measure with [`logStart`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/logstart(_:userinfo:serviceinfo:level:category:parentevent:fileid:function:line:)) or its variants, pass the start to an event as [`parentEvent`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/genericevent/parentevent):
 /// ```swift
 /// let start = BlackBox.debugStart("Load menu")
 /// BlackBox.debug("Cache miss", parentEvent: start)
@@ -32,7 +32,7 @@ import FirebasePerformance
 /// ```
 /// This trace has the metric `Cache miss` equal to 1 and the metric `items` equal to 42.
 ///
-/// An event with `parentEvent` is counted only in that trace, if it is still open. Otherwise it is counted in the span it is logged in.
+/// An event with [`parentEvent`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/genericevent/parentevent) is counted only in that trace, if it is still open. Otherwise it is counted in the span it is logged in.
 ///
 /// A trace name is cut to 100 UTF-16 units, the limit of Firebase.
 ///
