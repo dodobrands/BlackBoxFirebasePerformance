@@ -13,6 +13,30 @@ import BlackBox
 import DBThreadSafe
 import FirebasePerformance
 
+/// Sends BlackBox measurements to Firebase Performance as custom traces
+///
+/// Works on iOS and tvOS only. On Mac Catalyst, macOS, watchOS and visionOS using it is a compile error.
+///
+/// > Warning: Call `FirebaseApp.configure()` before the first measurement. Otherwise Firebase raises an exception and the app crashes.
+///
+/// What becomes a trace, a metric or an attribute is described in the [README](https://github.com/dodobrands/BlackBoxFirebasePerformance#what-is-sent).
+///
+/// Logs, errors and nested spans inside [`withSpan`](https://dodobrands.github.io/BlackBox/documentation/blackbox/tracing) are counted in the metrics of its trace.
+/// The metric is named after the message; for a nested span it is `Start: Name`.
+///
+/// If you measure with `logStart` or its variants, pass the start to an event as [`parentEvent`](https://dodobrands.github.io/BlackBox/documentation/blackbox/blackbox/genericevent/parentevent):
+/// ```swift
+/// let start = BlackBox.debugStart("Load menu")
+/// BlackBox.debug("Cache miss", parentEvent: start)
+/// BlackBox.logEnd(start, userInfo: ["items": 42])
+/// ```
+/// This trace has the metric `Cache miss` equal to 1 and the metric `items` equal to 42.
+///
+/// An event with `parentEvent` is counted only in that trace, if it is still open. Otherwise it is counted in the span it is logged in.
+///
+/// A trace name is cut to 100 UTF-16 units, the limit of Firebase.
+///
+/// A measurement that never ends is never sent and stays in memory.
 public class FirebasePerformanceLogger: BBLoggerProtocol {
     private let levels: [BBLogLevel]
     
@@ -22,6 +46,8 @@ public class FirebasePerformanceLogger: BBLoggerProtocol {
     let spanTraces = DBThreadSafeContainer([BlackBox.SpanID: Trace]())
 #endif
     
+    /// Creates a logger
+    /// - Parameter levels: Levels of measurements to send and of events to count. A started trace ends whatever the level of its end.
     public init(levels: [BBLogLevel]) {
         self.levels = levels
     }
