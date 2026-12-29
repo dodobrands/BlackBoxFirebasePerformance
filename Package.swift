@@ -10,7 +10,7 @@ let testTargetName = targetName + "Tests"
 
 let package = Package(
     name: packageName,
-    platforms: [.iOS(.v15), .macCatalyst(.v15), .macOS("10.15"), .tvOS(.v15), .watchOS("7.0")], // should stay synced with https://github.com/firebase/firebase-ios-sdk/blob/main/Package.swift
+    platforms: [.iOS(.v15), .macCatalyst(.v15), .macOS("11.0"), .tvOS(.v15), .watchOS("8.0")], // should stay synced with https://github.com/firebase/firebase-ios-sdk/blob/main/Package.swift
     products: [
         // Products define the executables and libraries produced by a package, and make them visible to other packages.
         .library(
