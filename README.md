@@ -66,7 +66,7 @@ parseMenu()
 BlackBox.logEnd(start)
 ```
 
-Add the launch argument `-FIRDebugEnabled` and run the app. The Xcode console shows a line with `Logging trace metric` and the trace name, `[YourApp.MenuParser] Parse menu`. `YourApp` is the module and `MenuParser` is the file where you call `withSpan`.
+Add the launch argument `-FIRDebugEnabled` and run the app. The Xcode console shows a line with `Logging trace metric` and the trace name, `[YourApp.MenuParser] Parse menu`. `YourApp` is the module and `MenuParser` is the file where you call `withSpan`. Firebase remembers this argument: to turn the debug output off, run the app once with `-FIRDebugDisabled`.
 
 In the Firebase console the trace is in Performance, under Custom traces. By [Firebase's guide](https://firebase.google.com/docs/perf-mon/get-started-ios), the first data appears within a few minutes.
 

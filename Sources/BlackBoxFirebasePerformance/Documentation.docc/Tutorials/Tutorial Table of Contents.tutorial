@@ -1,0 +1,12 @@
+@Tutorials(name: "BlackBoxFirebasePerformance") {
+    @Intro(title: "BlackBoxFirebasePerformance Tutorials") {
+        Learn to send BlackBox measurements to Firebase Performance Monitoring.
+    }
+    
+    @Chapter(name: "Getting Started") {
+        Connect the logger, check that it works and choose what to send.
+        
+        @Image(source: "stopwatch", alt: "Stopwatch")
+        @TutorialReference(tutorial: "doc:ConnectFirebasePerformanceLogger")
+    }
+}

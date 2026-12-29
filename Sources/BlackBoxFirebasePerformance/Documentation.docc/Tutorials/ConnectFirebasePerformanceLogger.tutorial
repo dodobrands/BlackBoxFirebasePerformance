@@ -1,0 +1,93 @@
+@Tutorial(time: 10) {
+    @Intro(title: "Connecting FirebasePerformanceLogger") {
+        Send measurements of your app to Firebase Performance Monitoring. Before you start, add Firebase and this package to your app: see [Install](https://github.com/dodobrands/BlackBoxFirebasePerformance#install) in the README.
+    }
+    
+    @Section(title: "Connect the logger") {
+        @ContentAndMedia {
+            Set up BlackBox at app launch, right after Firebase.
+        }
+        
+        @Steps {
+            @Step {
+                Find the call of `FirebaseApp.configure()` in your app delegate.
+                
+                If you followed the Firebase guide, it is already there. Do not add another, a second call crashes the app. In SwiftUI it is the same method, in the app delegate that the Firebase guide has you create.
+                
+                @Code(name: "AppDelegate.swift", file: "AppDelegate_1.swift")
+            }
+            
+            @Step {
+                Set `BlackBox.instance` with ``BlackBoxFirebasePerformance/FirebasePerformanceLogger`` right after it.
+                
+                Keep this order: with this logger connected, a measurement that starts before `configure()` crashes the app. If you connect several loggers, put them all in this list: a new `BlackBox.instance` replaces the previous one.
+                
+                @Code(name: "AppDelegate.swift", file: "AppDelegate_2.swift")
+            }
+        }
+    }
+    
+    @Section(title: "Check that it works") {
+        @ContentAndMedia {
+            Measure an operation and find its trace in the Xcode console and in Firebase.
+        }
+        
+        @Steps {
+            @Step {
+                Wrap an operation in [`withSpan`](https://dodobrands.github.io/BlackBox/documentation/blackbox/tracing).
+                
+                It becomes a trace with the metric `items` and the attribute `source`. With an Xcode older than 27, measure with `logStart` and `logEnd`: see [the example](https://github.com/dodobrands/BlackBoxFirebasePerformance#check-that-it-works) in the README.
+                
+                @Code(name: "MenuParser.swift", file: "MenuParser_1.swift")
+            }
+            
+            @Step {
+                Add a log inside the operation.
+                
+                It is counted in the trace as the metric `Cache miss`.
+                
+                @Code(name: "MenuParser.swift", file: "MenuParser_2.swift")
+            }
+            
+            @Step {
+                Add the launch argument `-FIRDebugEnabled`, run the app and make it call `MenuParser().parse()`.
+                
+                The Xcode console shows a line with `Logging trace metric` and the trace name, `[YourApp.MenuParser] Parse menu`. `YourApp` is the module and `MenuParser` is the file where you call `withSpan`. Firebase remembers this argument: to turn the debug output off, run the app once with `-FIRDebugDisabled`.
+                
+                @Code(name: "MenuParser.swift", file: "MenuParser_3.swift")
+            }
+            
+            @Step {
+                Open the Firebase console.
+                
+                The trace is in Performance, under Custom traces. By [Firebase's guide](https://firebase.google.com/docs/perf-mon/get-started-ios), the first data appears within a few minutes.
+                
+                @Code(name: "MenuParser.swift", file: "MenuParser_4.swift")
+            }
+        }
+    }
+    
+    @Section(title: "Choose levels") {
+        @ContentAndMedia {
+            Levels select which measurements become traces and which events are counted in them.
+        }
+        
+        @Steps {
+            @Step {
+                Pass only the levels you need to [`init(levels:)`](doc:BlackBoxFirebasePerformance/FirebasePerformanceLogger/init(levels:)).
+                
+                `withSpan` uses the `debug` level unless you set another. Without `.debug` in `levels` such measurements are not sent, and events inside them are not counted, even in an outer measurement.
+                
+                @Code(name: "AppDelegate.swift", file: "AppDelegate_3.swift", previousFile: "AppDelegate_2.swift")
+            }
+            
+            @Step {
+                Raise the level of the measurements you still want to send.
+                
+                The measurement now has the `info` level, which is in `levels`, so its trace is sent. The log inside it has the `debug` level, so it is not counted.
+                
+                @Code(name: "MenuParser.swift", file: "MenuParser_5.swift", previousFile: "MenuParser_4.swift")
+            }
+        }
+    }
+}
