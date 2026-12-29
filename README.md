@@ -89,6 +89,7 @@ To send errors, use [BlackBoxFirebaseCrashlytics](https://github.com/dodobrands/
 
 - The trace name, `[Module.File]` prefix included, is cut to 100 characters, so put the distinguishing words first. Names with the same first 100 characters become one trace.
 - A trace can record up to 32 metrics, duration included. Each different message inside a span takes one.
+- With BlackBox 6.3, the message of a system error, such as `URLError`, includes its text in the language of the app, so the same error can become several metrics.
 - A trace holds five attributes, and `outcome` takes one of them. If you pass five or set `outcome` yourself, your values stay and the outcome of `withSpan` is not sent. If you pass more than five, random ones are lost.
 - Names of metrics and attributes and values of attributes have limits too. What doesn't fit is dropped, for example an attribute with a space in its name: see [custom code traces](https://firebase.google.com/docs/perf-mon/custom-code-traces?platform=ios).
 - Names and `userInfo` of measurements and messages of the logs and errors counted in them leave the device. Do not put personal data in them. What Firebase collects itself is described in its [privacy documentation](https://firebase.google.com/docs/ios/app-store-data-collection).
