@@ -3,7 +3,7 @@
 //  DodoPizza
 //
 //  Created by Алексей Берёзка on 13.10.2021.
-//  Copyright © 2021 Dodo Pizza. All rights reserved.
+//  Copyright © 2021 Dodo Pizza.
 //
 
 #if canImport(FirebasePerformance) && (os(iOS) || os(tvOS)) && !targetEnvironment(macCatalyst)
