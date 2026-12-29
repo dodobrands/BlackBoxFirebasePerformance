@@ -18,6 +18,10 @@ public class FirebasePerformanceLogger: BBLoggerProtocol {
     
     private(set) var traces = DBThreadSafeContainer([UUID: Trace]())
     
+#if compiler(>=6.4) // Spans need BlackBox 6.2, which needs Swift 6.4
+    let spanTraces = DBThreadSafeContainer([BlackBox.SpanID: Trace]())
+#endif
+    
     public init(levels: [BBLogLevel]) {
         self.levels = levels
     }
@@ -43,6 +47,11 @@ public class FirebasePerformanceLogger: BBLoggerProtocol {
         incrementMetricForParentEvent(of: event)
         
         traces.write { $0[event.id] = trace }
+#if compiler(>=6.4)
+        if let spanID = event.trace?.spanID {
+            spanTraces.write { $0[spanID] = trace }
+        }
+#endif
     }
     
     public func logEnd(_ event: BlackBox.EndEvent) {
@@ -54,6 +63,13 @@ public class FirebasePerformanceLogger: BBLoggerProtocol {
         if let userInfo = event.userInfo {
             setMetricsOrAddAttributes(to: trace, from: userInfo)
         }
+        
+#if compiler(>=6.4)
+        setOutcome(event.outcome, to: trace)
+        if let spanID = event.startEvent.trace?.spanID {
+            spanTraces.write { $0[spanID] = nil }
+        }
+#endif
         
         trace.stop()
         
@@ -103,6 +119,24 @@ extension FirebasePerformanceLogger {
     }
 }
 
+#if compiler(>=6.4)
+// MARK: - Outcome
+extension FirebasePerformanceLogger {
+    /// Set after user attributes, so it never takes their place: Firebase drops attributes above its limit of five
+    private func setOutcome(_ outcome: BlackBox.EndEvent.Outcome?, to trace: Trace) {
+        let name = "outcome"
+        guard let outcome, trace.value(forAttribute: name) == nil else { return }
+        
+        let value = switch outcome {
+        case .success: "success"
+        case .failure: "failure"
+        case .cancellation: "cancellation"
+        }
+        trace.setValue(value, forAttribute: name)
+    }
+}
+#endif
+
 // MARK: - Metrics
 extension FirebasePerformanceLogger {
     struct Metric {
@@ -135,12 +169,27 @@ extension FirebasePerformanceLogger {
 // MARK: Parent Event Metrics
 extension FirebasePerformanceLogger {
     private func incrementMetricForParentEvent(of event: BlackBox.GenericEvent) {
-        guard let parentEvent = event.parentEvent else { return }
-        guard let trace = traces.read({ $0[parentEvent.id] }) else { return }
+        guard let trace = parentTrace(of: event) else { return }
         
         let metricName = name(of: event, forMetric: true)
         
         trace.incrementMetric(metricName, by: 1)
+    }
+    
+    /// Trace of the parent event or, without one, of the span the event was created in
+    private func parentTrace(of event: BlackBox.GenericEvent) -> Trace? {
+        if let parentEvent = event.parentEvent, let trace = traces.read({ $0[parentEvent.id] }) {
+            return trace
+        }
+        
+#if compiler(>=6.4)
+        // Start event holds its own span
+        let spanID = event is BlackBox.StartEvent ? event.trace?.parentSpanID : event.trace?.spanID
+        guard let spanID else { return nil }
+        return spanTraces.read { $0[spanID] }
+#else
+        return nil
+#endif
     }
     
     private func name(of event: BlackBox.GenericEvent, forMetric: Bool) -> String {
