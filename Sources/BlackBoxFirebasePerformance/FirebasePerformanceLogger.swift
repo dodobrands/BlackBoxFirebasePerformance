@@ -16,21 +16,24 @@ import FirebasePerformance
 public class FirebasePerformanceLogger: BBLoggerProtocol {
     private let levels: [BBLogLevel]
     
-    private var traces = DBThreadSafeContainer([UUID: Trace]())
+    private(set) var traces = DBThreadSafeContainer([UUID: Trace]())
     
     public init(levels: [BBLogLevel]) {
         self.levels = levels
     }
     
     public func log(_ event: BlackBox.ErrorEvent) {
+        guard levels.contains(event.level) else { return }
         incrementMetricForParentEvent(of: event)
     }
     
     public func log(_ event: BlackBox.GenericEvent) {
+        guard levels.contains(event.level) else { return }
         incrementMetricForParentEvent(of: event)
     }
     
     public func logStart(_ event: BlackBox.StartEvent) {
+        guard levels.contains(event.level) else { return }
         let traceName = name(of: event, forMetric: false)
         guard let trace = Performance.startTrace(name: traceName) else { return }
         
@@ -43,6 +46,7 @@ public class FirebasePerformanceLogger: BBLoggerProtocol {
     }
     
     public func logEnd(_ event: BlackBox.EndEvent) {
+        // No level check: a started trace must stop whatever the level of its end event
         let id = event.startEvent.id
         
         guard let trace = traces.read ({ $0[id] })  else { return }
@@ -155,10 +159,20 @@ extension FirebasePerformanceLogger {
         } else {
             // [TargetName.ClassName] Message
             let source = [event.source.module, event.source.filename].joined(separator: ".")
-            name = "[\(source)] \(message)"
+            name = truncatedToTraceNameLimit("[\(source)] \(message)")
         }
         
         return name
+    }
+    
+    /// Firebase raises an exception for a trace name longer than 100 UTF-16 units
+    private func truncatedToTraceNameLimit(_ name: String) -> String {
+        let limit = 100
+        var truncated = name.prefix(limit)
+        while truncated.utf16.count > limit {
+            truncated.removeLast()
+        }
+        return String(truncated)
     }
 }
 
