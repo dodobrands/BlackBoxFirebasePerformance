@@ -1,4 +1,4 @@
-// swift-tools-version:6.2
+// swift-tools-version:6.4
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -10,7 +10,7 @@ let testTargetName = targetName + "Tests"
 
 let package = Package(
     name: packageName,
-    platforms: [.iOS(.v15), .macCatalyst(.v15), .macOS(.v10_15), .tvOS(.v15), .watchOS(.v7)], // should stay synced with https://github.com/firebase/firebase-ios-sdk/blob/main/Package.swift
+    platforms: [.iOS(.v15), .macCatalyst(.v15), .macOS("10.15"), .tvOS(.v15), .watchOS("7.0")], // should stay synced with https://github.com/firebase/firebase-ios-sdk/blob/main/Package.swift
     products: [
         // Products define the executables and libraries produced by a package, and make them visible to other packages.
         .library(
@@ -21,7 +21,7 @@ let package = Package(
         // Dependencies declare other packages that this package depends on.
         .package(
             url: "https://github.com/dodobrands/BlackBox",
-            .upToNextMajor(from: "6.0.0")
+            .upToNextMajor(from: "6.2.0")
         ),
         .package(
             url: "https://github.com/firebase/firebase-ios-sdk",

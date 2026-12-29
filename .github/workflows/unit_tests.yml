@@ -86,16 +86,46 @@ jobs:
           -quiet
           SWIFT_SUPPRESS_WARNINGS=NO
 
+  # Older Swift uses Package@swift-6.2.swift and BlackBox without spans.
+  # Xcode 26.2 is the oldest one Firebase supports
+  tests-xcode-26:
+    runs-on: 'macos-26'
+
+    timeout-minutes: 30
+
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v7
+
+      - name: Resolve Dependencies
+        run: xcodebuild -resolvePackageDependencies
+
+      - name: Create Simulator
+        id: create_simulator
+        uses: ./.github/actions/create_sim
+        with:
+          name: Test-Phone
+          device: iPhone 17
+          system: iOS26.2
+
+      - name: Test
+        run: >
+          xcodebuild test
+          -scheme BlackBoxFirebasePerformance
+          -destination 'platform=iOS Simulator,id=${{ steps.create_simulator.outputs.uuid }}'
+
   # This allows us to have a branch protection rule for tests and deploys with matrix
   status-for-matrix:
     runs-on: 'ubuntu-latest'
-    needs: tests
+    needs: [tests, tests-xcode-26]
     if: always()
     steps:
       - name: Calculate matrix result
         run: |
-          result="${{ needs.tests.result }}"
-          if [[ $result == "success" ]]; then
+          if [[ "${{ needs.tests.result }}" == "success" && "${{ needs.tests-xcode-26.result }}" == "success" ]]; then
             exit 0
           else
             exit 1
