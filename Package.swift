@@ -48,6 +48,7 @@ let package = Package(
             dependencies: [
                 .targetItem(name: targetName, condition: nil),
                 "BlackBox",
+                .product(name: "FirebaseCore", package: "firebase-ios-sdk"),
                 .product(name: "FirebasePerformance", package: "firebase-ios-sdk")
             ]
         ),
