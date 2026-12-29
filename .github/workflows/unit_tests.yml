@@ -109,7 +109,7 @@ jobs:
         with:
           name: Test-Phone
           device: iPhone 17
-          system: iOS26.2
+          system: com.apple.CoreSimulator.SimRuntime.iOS-26-2
 
       - name: Test
         run: >

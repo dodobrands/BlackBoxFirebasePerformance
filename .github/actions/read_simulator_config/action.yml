@@ -16,7 +16,7 @@ outputs:
     description: Simulator device
     value: ${{ steps.read-config.outputs.sim-device }}
   sim-system:
-    description: Simulator iOS version
+    description: Simulator runtime identifier
     value: ${{ steps.read-config.outputs.sim-system }}
 
 runs:
