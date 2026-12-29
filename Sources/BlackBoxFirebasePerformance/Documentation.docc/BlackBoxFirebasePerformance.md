@@ -10,4 +10,5 @@ Connect ``FirebasePerformanceLogger`` to [BlackBox](https://github.com/dodobrand
 
 ## Topics
 
+- <doc:ConnectFirebasePerformanceLogger>
 - ``FirebasePerformanceLogger``
