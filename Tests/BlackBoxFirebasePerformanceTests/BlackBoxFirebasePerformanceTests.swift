@@ -89,12 +89,21 @@ class BlackBoxFirebasePerformanceTests: XCTestCase {
         XCTAssertEqual(trace.valueForMetric("After stop"), 0)
         XCTAssertTrue(logger.traces.read { $0.isEmpty })
     }
+    
+    // MARK: - Metrics
+    
+    func test_unsignedValueAboveInt64_isSentAsAttribute() throws {
+        let trace = try startTrace("Message", userInfo: ["big": UInt.max, "small": UInt(1)])
+        
+        XCTAssertEqual(trace.value(forAttribute: "big"), "18446744073709551615")
+        XCTAssertEqual(trace.valueForMetric("small"), 1)
+    }
 }
 
 extension BlackBoxFirebasePerformanceTests {
-    private func startTrace(_ message: StaticString) throws -> Trace {
+    private func startTrace(_ message: StaticString, userInfo: BBUserInfo? = nil) throws -> Trace {
         let logger = FirebasePerformanceLogger(levels: .allCases)
-        let event = BlackBox.StartEvent(message)
+        let event = BlackBox.StartEvent(message, userInfo: userInfo)
         logger.logStart(event)
 
         return try XCTUnwrap(logger.traces.read { $0[event.id] })

@@ -120,7 +120,9 @@ extension FirebasePerformanceLogger {
             case let value as Int:
                 intValue = Int64(value)
             case let value as UInt:
-                intValue = Int64(value)
+                // A value that doesn't fit is sent as an attribute
+                guard let value = Int64(exactly: value) else { return nil }
+                intValue = value
             default:
                 return nil
             }
